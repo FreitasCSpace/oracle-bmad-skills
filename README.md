@@ -25,7 +25,8 @@ skills/
 ├── _shared/
 │   └── oracle-autonomy.md       ← THE autonomy contract; every skill references it
 ├── shared/                      ← upstream helpers (unchanged)
-├── creative-intelligence/       ← intent (pre-BMAD)
+├── creative-intelligence/       ← intent (pre-BMAD, greenfield)
+├── brownfield-intent/           ← intent (pre-BMAD, brownfield) — scans org repos
 ├── business-analyst/            ← BMAD Phase 1: Analysis
 ├── product-manager/             ← BMAD Phase 2: Planning
 ├── ux-designer/                 ← BMAD Phase 2 + 3 (cross-phase)

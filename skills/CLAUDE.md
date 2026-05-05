@@ -10,7 +10,8 @@ Oracle has **5 UI phases**. The first is pre-BMAD intent-gathering; the next fou
 
 | Oracle phase | BMAD phase | Skills invoked | Output | Notes |
 |---|---|---|---|---|
-| `intent` | (pre-BMAD) | creative-intelligence | `intent.json` | Brainstorm + structure intent; sets project level |
+| `intent` (greenfield) | (pre-BMAD) | creative-intelligence | `feature-intent.json` | Brainstorm + structure intent; sets project level |
+| `intent` (brownfield) | (pre-BMAD) | brownfield-intent | `feature-intent.json` | Scans org repos, identifies involved_repos, maps integration points |
 | `analysis` | 1: Analysis | business-analyst | `docs/brief.md` | Product brief — 8-12 sections |
 | `planning` | 2: Planning | product-manager, ux-designer | `docs/prd.md` + `docs/ux-spec.md` | UX-spec auto-skipped for API-only projects |
 | `solutioning` | 3: Solutioning | system-architect (ux-designer refines) | `docs/architecture.md` | Tech stack + components + NFR mapping |
