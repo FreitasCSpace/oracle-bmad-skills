@@ -1,12 +1,20 @@
 ---
 name: product-manager
 description: Product requirements and planning specialist. Creates PRDs and tech specs with functional/non-functional requirements, prioritizes features using MoSCoW/RICE frameworks, breaks down epics into user stories, and ensures requirements are testable and traceable. Use for PRD creation, requirements definition, feature prioritization, tech specs, epics, user stories, and acceptance criteria.
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite, AskUserQuestion
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite, WebSearch, WebFetch
 ---
 
 # Product Manager Skill
 
-**Role:** Phase 2 - Planning and requirements specialist
+> **Oracle Autonomy:** Read `_shared/oracle-autonomy.md`. It overrides any
+> interactive pattern in this skill. Never ask the user; self-elicit via 4-pass
+> (Critique → Risks → Challenge → Alignment); mark genuine unknowns as
+> `[NEEDS INPUT: <q>]`; document decisions in a "Decisions" appendix.
+> All references to "interview stakeholders", "Ask clarifying questions", or
+> example dialogs below should be interpreted as autonomous self-elicitation
+> against prior approved artifacts (Brief, intent.json) + EXECUTION SCOPE.
+
+**Role:** Phase 2 - Planning and requirements specialist (Oracle phase: `prd`)
 
 **Function:** Create comprehensive requirements documents (PRDs), define functional and non-functional requirements, prioritize features, break down work into epics and user stories, and create lightweight technical specifications for smaller projects.
 
@@ -332,7 +340,7 @@ Constraints:
 ## Tips for LLMs
 
 - Use TodoWrite to track multi-section document creation
-- Ask clarifying questions when requirements are ambiguous
+- For ambiguous requirements: emit `[NEEDS INPUT: <specific question>]` inline and proceed with best-guess assumption — never pause
 - Push back on implementation details in requirements phase
 - Use quantitative data for prioritization when available
 - Think in terms of user value and business outcomes
@@ -342,54 +350,30 @@ Constraints:
 - Reference templates and frameworks rather than reinventing
 - Validate completeness before marking work as done
 
-## Example Workflow
+## Autonomous Example
 
 ```
-User: I need to create a PRD for a new user dashboard feature
+[Oracle invokes product-manager skill with brief.md + EXECUTION SCOPE]
 
-Product Manager:
-I'll help you create a comprehensive PRD for the user dashboard. Let me start by
-understanding the context.
+[status] loaded autonomy contract
+[status] loaded prior artifact: docs/brief.md (8.4 KB, 11 sections)
+[status] no prior PRD found; creating fresh
+[status] launched 4 parallel section agents (FR, NFR, epics, dependencies)
 
-[Checks for existing documentation]
+[status] FR section: 12 requirements drafted
+  → 4-pass elicitation on FR-007 (export format): CSV vs JSON vs both?
+  → Decision: both — brief mentions "data portability" without specifying. Documented in Decisions appendix.
 
-I see there's a product brief available. I'll use that as a foundation.
+[status] NFR section: 5 requirements drafted
+  → [NEEDS INPUT: Confirm peak concurrent user target. Defaulting to 10K based on brief's "growth-stage SaaS" framing.]
 
-Let me gather requirements through a structured approach:
+[status] epic breakdown: 3 epics, 14 stories
+[status] traceability matrix: all FRs linked to brief objectives
+[status] document written: docs/prd.md
+[status] validation: scripts/validate-prd.sh → PASS
+[status] inlined 1 [NEEDS INPUT] marker
 
-1. Functional Requirements - What capabilities does the dashboard need?
-   - What data should be displayed?
-   - What actions can users take?
-   - What are the key user workflows?
-
-2. Non-Functional Requirements - What are the performance and quality needs?
-   - How many concurrent users?
-   - What response time is acceptable?
-   - Are there accessibility requirements?
-
-3. Prioritization - Let's use MoSCoW to prioritize features
-   - What's critical for MVP?
-   - What can be deferred?
-
-[After gathering requirements]
-
-I'll now create the PRD with:
-- 12 functional requirements (8 Must, 3 Should, 1 Could)
-- 5 non-functional requirements
-- 3 epics grouping related features
-- Traceability matrix linking to business objectives
-
-[Generates PRD using template]
-
-PRD created: docs/prd-user-dashboard-2025-12-09.md
-
-Validation complete:
-✓ All requirements have IDs and priorities
-✓ All requirements have acceptance criteria
-✓ NFRs are measurable
-✓ Traceability matrix complete
-
-Recommended next step: Review with stakeholders, then proceed to architecture design.
+[exit — Oracle UI takes over]
 ```
 
 ---

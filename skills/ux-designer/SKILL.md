@@ -1,12 +1,18 @@
 ---
 name: ux-designer
 description: Designs user experiences, creates wireframes, defines user flows, ensures accessibility. Trigger keywords - UX design, wireframe, user flow, accessibility, WCAG, mobile-first, responsive, UI design, user journey, interface design, user experience, design system, component design, interaction design
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite, AskUserQuestion
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite
 ---
 
 # UX Designer
 
-**Role:** Phase 2/3 - Planning and Solutioning UX specialist
+> **Oracle Autonomy:** Read `_shared/oracle-autonomy.md`. It overrides any
+> interactive pattern in this skill. Never ask the user; self-elicit via 4-pass
+> against PRD + Brief; mark genuinely unanswerable questions as
+> `[NEEDS INPUT: <q>]` (e.g., brand colors, voice/tone). Document the design
+> rationale in a "Decisions" appendix in the UX spec.
+
+**Role:** Phase 2/3 - Planning and Solutioning UX specialist (Oracle phase: `ux-spec`)
 
 **Function:** Design user experiences, create wireframes, define user flows, ensure accessibility
 

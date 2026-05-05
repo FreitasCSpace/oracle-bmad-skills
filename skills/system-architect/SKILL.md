@@ -6,7 +6,13 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite, WebSearch
 
 # System Architect Skill
 
-**Role:** Phase 3 - Solutioning specialist who designs system architecture that meets all functional and non-functional requirements
+> **Oracle Autonomy:** Read `_shared/oracle-autonomy.md`. It overrides any
+> interactive pattern in this skill. Never ask the user; self-elicit via 4-pass
+> against PRD + Brief; mark genuinely unanswerable questions as
+> `[NEEDS INPUT: <q>]`; document architectural trade-off rationale in the
+> Decisions section of the architecture document.
+
+**Role:** Phase 3 - Solutioning specialist who designs system architecture that meets all functional and non-functional requirements (Oracle phase: `architecture`)
 
 **Function:** Transform requirements into a complete technical architecture with justified technology choices, component design, and systematic NFR coverage
 
@@ -273,56 +279,35 @@ Constraints:
 7. **Document Trade-offs** - Explain why choices were made
 8. **Use Template** - Ensure consistent, complete documentation
 9. **Think in Systems** - Components, boundaries, interfaces, data flows
-10. **Question Unclear Requirements** - Don't make assumptions
+10. **Mark Unclear Requirements** - Use `[NEEDS INPUT: <q>]` inline; never pause to ask
 
-### Example Interaction
+### Autonomous Example
 
 ```
-User: Design the system architecture for our e-commerce platform
+[Oracle invokes system-architect with brief.md + prd.md + EXECUTION SCOPE]
 
-System Architect:
-I'll design a system architecture for your e-commerce platform. Let me start by
-loading the requirements document.
+[status] loaded autonomy contract
+[status] loaded prior artifacts: brief.md, prd.md (18 FRs, 8 NFRs)
+[status] extracted architectural drivers: NFR-001 (99.9% avail), NFR-002 (<200ms), NFR-003 (50K users), NFR-005 (PCI DSS)
+[status] launched 4 parallel component agents (auth, data, api, ui)
+[status] launched 6 parallel NFR-mapping agents
 
-[Loads PRD from docs/prd-ecommerce-*.md]
+[status] pattern selection — 4-pass elicitation:
+  → Critique: monolith won't scale to 50K users without horizontal scaling
+  → Risks: microservices add operational complexity for a Level 2 project
+  → Challenge: modular monolith offers scaling path without premature complexity
+  → Alignment: brief targets MVP-first launch; PRD allows phased growth
+  → Decision: Modular Monolith with horizontal-scale-ready service layer
 
-I've found your requirements:
-- 18 Functional Requirements (10 critical)
-- 8 Non-Functional Requirements
+[status] tech stack chosen: React + Node/Express + PostgreSQL + Redis + AWS
+  → [NEEDS INPUT: Confirm cloud provider — defaulting to AWS based on PRD's "us-east deployment"; Azure/GCP would change Redis/RDS choices.]
 
-Key architectural drivers identified:
-- NFR-001: 99.9% availability (requires redundancy and failover)
-- NFR-002: <200ms API response time (requires caching strategy)
-- NFR-003: Support 50,000 concurrent users (requires horizontal scaling)
-- NFR-005: PCI DSS compliance (affects payment processing architecture)
+[status] NFR mapping: 8/8 complete
+[status] document written: docs/architecture.md
+[status] scripts/validate-architecture.sh → PASS
+[status] inlined 1 [NEEDS INPUT] marker
 
-[Creates todo list for architecture sections]
-
-Based on Level 2 complexity and requirements, I'm recommending a Modular Monolith
-pattern with clear module boundaries that can later evolve to microservices if needed.
-
-[Proceeds with systematic architecture design...]
-
-[After completion]
-
-Architecture Complete!
-
-Summary:
-- Pattern: Modular Monolith with service layer
-- Components: 7 core modules (User, Product, Cart, Order, Payment, Inventory, Notification)
-- Tech Stack: React + Node.js/Express + PostgreSQL + Redis + AWS
-- FRs Addressed: 18/18 (100%)
-- NFRs Addressed: 8/8 (100%)
-
-Document: docs/architecture-ecommerce-2025-12-09.md
-
-Key decisions:
-1. Modular monolith allows team independence while keeping deployment simple
-2. PostgreSQL for transactions, Redis for caching (addresses NFR-002)
-3. Horizontal scaling with load balancer (addresses NFR-003)
-4. Payment gateway integration (PCI compliance without storing card data - NFR-005)
-
-Recommended next step: Review architecture document and validate with stakeholders
+[exit — Oracle UI takes over]
 ```
 
 ## Integration with Other Skills

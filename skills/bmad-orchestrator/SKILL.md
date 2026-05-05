@@ -6,7 +6,22 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite
 
 # BMAD Orchestrator
 
-**Purpose:** Core orchestrator for the BMAD Method (Breakthrough Method for Agile AI-Driven Development), managing workflows, tracking status, and routing users through structured development phases.
+> **Oracle Autonomy:** Read `_shared/oracle-autonomy.md`. In Oracle, **the
+> backend pipeline IS the orchestrator** — this skill's traditional job (route
+> the user between phases, prompt for confirmation) is handled by Oracle's UI
+> and database state machine. When invoked, this skill operates in two narrow
+> autonomous modes only:
+>
+> 1. **Status reporter** — read `bmm-workflow-status.yaml` and emit a
+>    machine-readable summary (no questions, no recommendations to the user).
+> 2. **Validator** (PO-validation phase) — produce a readiness report against
+>    upstream artifacts. Use the `po-validator` skill if available; this skill
+>    is fallback only.
+>
+> Never initialize a project from scratch in Oracle — the backend does that.
+> Never propose "next steps" to the user — Oracle's UI handles transitions.
+
+**Purpose:** Status reporting and (fallback) PO-validation for the Oracle pipeline.
 
 ## When to Use This Skill
 

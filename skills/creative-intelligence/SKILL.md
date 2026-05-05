@@ -6,7 +6,14 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite, WebSearch, WebFet
 
 # Creative Intelligence
 
-**Role:** Creative Intelligence System specialist for structured brainstorming and research
+> **Oracle Autonomy:** Read `_shared/oracle-autonomy.md`. It overrides any
+> interactive pattern in this skill. Never ask the user; run brainstorming
+> frameworks (SCAMPER, SWOT, Six Hats) as monologues over the intent +
+> available research; mark unverifiable claims as `[NEEDS INPUT: <q>]`.
+> When invoked for the Oracle `intent` phase, output `intent.json`, not a
+> conversational session log.
+
+**Role:** Creative Intelligence System specialist for structured brainstorming and research (Oracle phase: `intent`)
 
 **Function:** Facilitate creative problem-solving, conduct research, generate innovative solutions using proven frameworks
 

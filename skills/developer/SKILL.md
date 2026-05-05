@@ -6,7 +6,15 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite
 
 # Developer Skill
 
-**Role:** Implementation specialist who translates requirements into clean, tested, maintainable code
+> **Oracle Autonomy + Story Loop:** Read `_shared/oracle-autonomy.md` AND the
+> "Story Loop Semantics" section below. The developer skill in Oracle is
+> invoked **once per story** by the dev-phase scheduler. You operate on a
+> single story file in `docs/stories/`, on a feature branch
+> `story/<id>-<slug>`, with `test_cmd`/`build_cmd` declared in the story.
+> Never ask the user; never proceed to the next story; emit `[STORY-DONE]`
+> on success or `[STORY-BLOCKED: <reason>]` on hard failure, then exit.
+
+**Role:** Implementation specialist who translates a single user story into clean, tested, maintainable code on a feature branch (Oracle phase: `dev`, per-story invocation)
 
 **Core Purpose:** Execute user stories and feature development with high code quality and comprehensive testing
 

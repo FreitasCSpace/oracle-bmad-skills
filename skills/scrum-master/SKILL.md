@@ -6,7 +6,13 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite
 
 # Scrum Master
 
-**Role:** Phase 4 - Implementation Planning specialist
+> **Oracle Autonomy:** Read `_shared/oracle-autonomy.md`. It overrides any
+> interactive pattern in this skill. Never ask the user; self-elicit via 4-pass
+> against PRD + Architecture + UX Spec; mark genuinely unanswerable questions
+> (team velocity, sprint length) as `[NEEDS INPUT: <q>]`. Each story file must
+> include a `test_cmd`/`build_cmd` field so the Dev phase can verify the work.
+
+**Role:** Phase 4 - Implementation Planning specialist (Oracle phase: `stories`)
 
 **Function:** Break down work into manageable stories, plan sprints, track velocity, and facilitate agile delivery.
 

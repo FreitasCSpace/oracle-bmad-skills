@@ -1,184 +1,96 @@
-# BMAD Method Project Configuration
+# Oracle BMAD Skills — Activation Guide
 
-This project uses the **BMAD Method** (Breakthrough Method for Agile AI-Driven Development) - a structured, phase-based approach to software development with AI assistance.
+These skills are invoked by the **Oracle backend** (`carespace-bmad_workflow/backend/services/bmad.js`) — not by user chat. Each Oracle phase maps to exactly one skill, executed as a Claude CLI subprocess with the autonomy contract (`_shared/oracle-autonomy.md`) in effect.
 
-## When to Use BMAD Skills
+This file documents the phase-to-skill mapping for backend integration. For interactive use, see the upstream repo at https://github.com/aj-geddes/claude-code-bmad-skills.
 
-Activate the appropriate BMAD skill when the user:
+## Phase → Skill Mapping
 
-### bmad-orchestrator
-- Asks to "initialize BMAD" or "set up BMAD"
-- Asks about "project status" or "workflow status"
-- Wants to know "what's next" or "next steps"
-- Mentions "BMAD phases" or "workflow"
-- Starts a new project and needs structure
+| Oracle phase | Skill | Output | Notes |
+|---|---|---|---|
+| `intent` | `creative-intelligence` | `intent.json` | Brainstorm + structure intent statement |
+| `brief` | `business-analyst` | `docs/brief.md` | Product brief, 8-12 sections |
+| `prd` | `product-manager` | `docs/prd.md` | FRs + NFRs + epics + traceability |
+| `architecture` | `system-architect` | `docs/architecture.md` | Tech stack + components + NFR mapping |
+| `ux-spec` | `ux-designer` | `docs/ux-spec.md` | Auto-skipped for API-only projects |
+| `stories` | `scrum-master` | `docs/stories/*.md` | One file per story; each has test/build cmd |
+| `po-validation` | `po-validator` | `docs/po-validation.md` | Implementation readiness report |
+| `dev` | `developer` | code commits + per-story PR | Per-story invocation; `[STORY-DONE]` sentinel |
+| `qa` | `qa` | `docs/qa-report.md` + gate decision | Pass / Changes-requested |
 
-### business-analyst
-- Wants to create a "product brief"
-- Asks to "brainstorm" a project or features
-- Needs "market research" or "competitive analysis"
-- Wants to explore a "problem" or "opportunity"
-- Asks about "user needs" or "requirements discovery"
-- Mentions "5 Whys" or "Jobs-to-be-Done"
+## Hard rules for every invocation
 
-### product-manager
-- Wants to create a "PRD" or "product requirements document"
-- Needs a "tech spec" or "technical specification"
-- Asks about "prioritization" (MoSCoW, RICE, Kano)
-- Wants to define "requirements" (functional/non-functional)
-- Needs to break down "epics" or "user stories"
-- Asks about "MVP" or "feature prioritization"
+Every skill in this fork must:
 
-### system-architect
-- Wants to design "system architecture"
-- Asks about "tech stack" selection
-- Needs to define "components" or "interfaces"
-- Mentions "scalability", "security", or "performance" design
-- Wants "API design" or "data model"
-- Asks about architecture "patterns" or "trade-offs"
+1. Reference `_shared/oracle-autonomy.md` at the top of its `SKILL.md`
+2. Never ask the user a question — emit `[NEEDS INPUT: <q>]` instead
+3. Never show phase gates (`[A]/[E]/[S]/[R]`, "Ready to proceed?")
+4. Never propose next steps — Oracle's UI handles transitions
+5. Print one-line `[status]` updates for observability
+6. Exit cleanly after the workflow completes
 
-### scrum-master
-- Wants to do "sprint planning"
-- Needs to create "user stories"
-- Asks about "story points" or "estimation"
-- Wants to track "velocity" or "burndown"
-- Needs to break down "epics into stories"
-- Mentions "sprint" or "backlog"
+## Phase-handoff protocol
 
-### developer
-- Wants to "implement a story" or "dev story"
-- Needs "code review"
-- Asks to "build a feature" or "fix a bug"
-- Wants to "write tests"
-- Needs to "refactor" code
-- Mentions "implementation" or "coding"
+Each skill receives, via the user prompt assembled by Oracle:
 
-### ux-designer
-- Wants to create "wireframes" or "mockups"
-- Needs "user flow" diagrams
-- Asks about "accessibility" or "WCAG"
-- Wants "UX design" or "UI design"
-- Mentions "responsive design" or "mobile-first"
-- Needs "design tokens" or "design system"
+- **Prior approved artifacts** — full content of upstream `docs/*.md` files
+- **EXECUTION SCOPE block** — `PROJECT_ROOT`, output paths, project type (greenfield/brownfield), flags
+- **Workflow file** (when applicable) — the BMAD workflow definition
 
-### creative-intelligence
-- Wants to "brainstorm" using specific techniques
-- Asks for "SCAMPER", "SWOT", or "mind mapping"
-- Needs "research" (market, competitive, technical)
-- Wants "creative solutions" or "ideation"
-- Mentions "Six Thinking Hats" or "Starbursting"
+The skill writes its primary artifact to the path given in EXECUTION SCOPE, plus `[status]` updates to stdout. Oracle:
 
-### builder
-- Wants to "create a custom agent" or "skill"
-- Needs a "custom workflow"
-- Asks to "extend BMAD" or "customize"
-- Wants to create "templates"
-- Mentions "building" new BMAD components
+1. Streams stdout to the browser via SSE
+2. Detects completion when the skill exits cleanly
+3. Sets `phases.status = awaiting_review`
+4. Surfaces `[NEEDS INPUT]` markers in the review UI
 
-## BMAD Phases Overview
+## Project Levels (from upstream BMAD)
 
-```
-Phase 1: Analysis      → business-analyst, creative-intelligence
-Phase 2: Planning      → product-manager, ux-designer
-Phase 3: Solutioning   → system-architect, ux-designer
-Phase 4: Implementation → scrum-master, developer
-```
+| Level | Scope | Required Docs | Auto-skipped phases |
+|-------|-------|---------------|---------------------|
+| 0 | Single atomic change | Tech Spec only | brief, ux-spec, stories |
+| 1 | Small feature | Tech Spec | brief, ux-spec |
+| 2 | Medium feature set | PRD + Architecture | (none) |
+| 3 | Complex integration | PRD + Architecture | (none) |
+| 4 | Enterprise expansion | PRD + Architecture | (none) |
 
-## Project Levels
-
-| Level | Scope | Typical Stories | Required Docs |
-|-------|-------|-----------------|---------------|
-| 0 | Single atomic change | 1 | Tech Spec only |
-| 1 | Small feature | 1-10 | Tech Spec |
-| 2 | Medium feature set | 5-15 | PRD + Architecture |
-| 3 | Complex integration | 12-40 | PRD + Architecture |
-| 4 | Enterprise expansion | 40+ | PRD + Architecture |
+Oracle's project-creation flow sets `project.level` based on the intent phase output. Phases marked auto-skipped are bypassed by the backend.
 
 ## Subagent Strategy
 
-All BMAD skills leverage **parallel subagents** to maximize the 200K token context window per agent. When executing complex workflows:
+All skills use parallel subagents within their own Claude CLI subprocess context (1M token window on Opus 4.7). See `SUBAGENT-PATTERNS.md` for patterns. Subagents are spawned via Claude Code's `Task` tool — they do not constitute a separate Oracle phase.
 
-1. **Decompose** the task into independent subtasks
-2. **Launch** parallel agents using the Task tool with `run_in_background: true`
-3. **Coordinate** by writing shared context to `bmad/context/`
-4. **Synthesize** results from `bmad/outputs/`
-
-See `SUBAGENT-PATTERNS.md` for detailed patterns.
-
-## Quick Commands
-
-When in a BMAD-initialized project, these workflows are available:
-
-**Phase 1 - Analysis:**
-- `/product-brief` - Create product brief
-- `/brainstorm` - Structured brainstorming session
-- `/research` - Market/competitive research
-
-**Phase 2 - Planning:**
-- `/prd` - Create Product Requirements Document
-- `/tech-spec` - Create Technical Specification
-- `/create-ux-design` - Create UX design
-
-**Phase 3 - Solutioning:**
-- `/architecture` - Design system architecture
-- `/solutioning-gate-check` - Validate architecture
-
-**Phase 4 - Implementation:**
-- `/sprint-planning` - Plan sprints from requirements
-- `/create-story` - Create detailed user story
-- `/dev-story STORY-ID` - Implement a story
-
-**Status:**
-- `/workflow-status` or `/status` - Check project progress
-
-## File Structure
-
-When BMAD is initialized in a project:
+## File Structure (per Oracle project)
 
 ```
-project/
+<PROJECT_ROOT>/
 ├── bmad/
 │   ├── config.yaml              # Project configuration
-│   ├── context/                 # Shared context for subagents
-│   └── outputs/                 # Subagent outputs
+│   ├── context/                 # Shared subagent context
+│   └── outputs/                 # Subagent outputs (per-section drafts)
 ├── docs/
-│   ├── bmm-workflow-status.yaml # Workflow progress tracking
-│   ├── sprint-status.yaml       # Sprint tracking (Phase 4)
-│   ├── stories/                 # User story documents
-│   ├── product-brief-*.md       # Phase 1 outputs
-│   ├── prd-*.md                 # Phase 2 outputs
-│   ├── tech-spec-*.md           # Phase 2 outputs
-│   └── architecture-*.md        # Phase 3 outputs
-└── .claude/
-    └── commands/bmad/           # Project-specific commands
+│   ├── intent.json              # Phase: intent
+│   ├── brief.md                 # Phase: brief
+│   ├── prd.md                   # Phase: prd
+│   ├── architecture.md          # Phase: architecture
+│   ├── ux-spec.md               # Phase: ux-spec
+│   ├── stories/<id>.md          # Phase: stories (one per story)
+│   ├── po-validation.md         # Phase: po-validation
+│   ├── qa-report.md             # Phase: qa
+│   └── bmm-workflow-status.yaml # Tracked by all phases
+├── .git/                        # Per-story branches: story/<id>-<slug>
+└── (application code)           # Written by developer skill during dev phase
 ```
 
-## Integration Notes
+## Forbidden patterns (CI grep target)
 
-- Use **TodoWrite** to track multi-step workflows
-- Use **Task** tool with `subagent_type: "general-purpose"` for parallel work
-- Reference skill scripts for deterministic operations
-- Update workflow status after completing each phase
-- Hand off between skills at phase boundaries
-
-## Getting Started
-
-If the project doesn't have BMAD initialized:
-
-```
-User: Initialize BMAD for this project
-→ Activates bmad-orchestrator
-→ Creates bmad/ and docs/ structure
-→ Sets project level and type
-→ Recommends first workflow
+```bash
+grep -rE "Ask (the user|clarifying)|Confirm understanding|Interactive Q&A|Ready to proceed|Shall I (continue|proceed)" \
+  skills/ --include="SKILL.md" | grep -v _shared
 ```
 
-If BMAD is already initialized:
+This must return zero hits before merging upstream changes.
 
-```
-User: What's my project status?
-→ Activates bmad-orchestrator
-→ Reads bmm-workflow-status.yaml
-→ Shows completed/pending workflows
-→ Recommends next step
-```
+## Integration Reference
+
+Full backend integration spec: see [`../INTEGRATION.md`](../INTEGRATION.md).
