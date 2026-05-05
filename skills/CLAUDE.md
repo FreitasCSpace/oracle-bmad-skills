@@ -4,19 +4,24 @@ These skills are invoked by the **Oracle backend** (`carespace-bmad_workflow/bac
 
 This file documents the phase-to-skill mapping for backend integration. For interactive use, see the upstream repo at https://github.com/aj-geddes/claude-code-bmad-skills.
 
-## Phase → Skill Mapping
+## Oracle Phase → BMAD Phase → Skills
 
-| Oracle phase | Skill | Output | Notes |
-|---|---|---|---|
-| `intent` | `creative-intelligence` | `intent.json` | Brainstorm + structure intent statement |
-| `brief` | `business-analyst` | `docs/brief.md` | Product brief, 8-12 sections |
-| `prd` | `product-manager` | `docs/prd.md` | FRs + NFRs + epics + traceability |
-| `architecture` | `system-architect` | `docs/architecture.md` | Tech stack + components + NFR mapping |
-| `ux-spec` | `ux-designer` | `docs/ux-spec.md` | Auto-skipped for API-only projects |
-| `stories` | `scrum-master` | `docs/stories/*.md` | One file per story; each has test/build cmd |
-| `po-validation` | `po-validator` | `docs/po-validation.md` | Implementation readiness report |
-| `dev` | `developer` | code commits + per-story PR | Per-story invocation; `[STORY-DONE]` sentinel |
-| `qa` | `qa` | `docs/qa-report.md` + gate decision | Pass / Changes-requested |
+Oracle has **5 UI phases**. The first is pre-BMAD intent-gathering; the next four map 1:1 onto upstream BMAD's 4-phase model.
+
+| Oracle phase | BMAD phase | Skills invoked | Output | Notes |
+|---|---|---|---|---|
+| `intent` | (pre-BMAD) | creative-intelligence | `intent.json` | Brainstorm + structure intent; sets project level |
+| `analysis` | 1: Analysis | business-analyst | `docs/brief.md` | Product brief — 8-12 sections |
+| `planning` | 2: Planning | product-manager, ux-designer | `docs/prd.md` + `docs/ux-spec.md` | UX-spec auto-skipped for API-only projects |
+| `solutioning` | 3: Solutioning | system-architect (ux-designer refines) | `docs/architecture.md` | Tech stack + components + NFR mapping |
+| `implementation` | 4: Implementation | scrum-master → developer (loop) | `docs/stories/*.md`, code, per-story PRs | Two-stage: stories first, then per-story dev loop |
+
+The `implementation` phase is **not a single Claude run**. It has two internal stages, both autonomous:
+
+1. **Story breakdown** — one `scrum-master` invocation produces all story files in `docs/stories/`. Each story declares `test_cmd` and `build_cmd`.
+2. **Per-story dev loop** — Oracle's scheduler invokes `developer` once per story (concurrency-capped), each on branch `story/<id>-<slug>`. The skill writes code, runs the story's `test_cmd`, commits per logical unit, opens a PR, and emits `[STORY-DONE]` (or `[STORY-BLOCKED: <reason>]` after retries exhausted). Each PR triggers an ephemeral preview env; **human review against the preview env is the QA gate** — there is no separate `qa` skill.
+
+PO validation is folded into `bmad-orchestrator` as a fallback gate-check; not a standalone skill.
 
 ## Hard rules for every invocation
 
@@ -69,14 +74,12 @@ All skills use parallel subagents within their own Claude CLI subprocess context
 │   ├── context/                 # Shared subagent context
 │   └── outputs/                 # Subagent outputs (per-section drafts)
 ├── docs/
-│   ├── intent.json              # Phase: intent
-│   ├── brief.md                 # Phase: brief
-│   ├── prd.md                   # Phase: prd
-│   ├── architecture.md          # Phase: architecture
-│   ├── ux-spec.md               # Phase: ux-spec
-│   ├── stories/<id>.md          # Phase: stories (one per story)
-│   ├── po-validation.md         # Phase: po-validation
-│   ├── qa-report.md             # Phase: qa
+│   ├── intent.json              # Oracle phase: intent
+│   ├── brief.md                 # Oracle phase: analysis (BMAD 1)
+│   ├── prd.md                   # Oracle phase: planning (BMAD 2)
+│   ├── ux-spec.md               # Oracle phase: planning (BMAD 2)
+│   ├── architecture.md          # Oracle phase: solutioning (BMAD 3)
+│   ├── stories/<id>.md          # Oracle phase: implementation — stage 1
 │   └── bmm-workflow-status.yaml # Tracked by all phases
 ├── .git/                        # Per-story branches: story/<id>-<slug>
 └── (application code)           # Written by developer skill during dev phase

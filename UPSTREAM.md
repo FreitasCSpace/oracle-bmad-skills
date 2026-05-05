@@ -23,9 +23,8 @@ Forking — rather than wrapping with a preamble — keeps the autonomy rules ba
 | `bmad-skills/` → `skills/` | **Renamed** — repo root simplified |
 | `skills/_shared/oracle-autonomy.md` | **Added** — the autonomy contract every role references |
 | `skills/<role>/SKILL.md` | **Modified** — autonomy preamble at top; "Interactive Q&A" → "4-pass internal elicitation"; "Ask clarifying questions" → "[NEEDS INPUT]" markers; interactive examples replaced with autonomous examples |
-| `skills/qa/` | **Added** — review + regression gate skill (no upstream equivalent) |
-| `skills/po-validator/` | **Added** — implementation readiness check (no upstream equivalent) |
-| `skills/developer/SKILL.md` | **Extended** — story-loop semantics: branch-per-story, test gate, `[STORY-DONE]` sentinel |
+| `skills/developer/SKILL.md` | **Extended** — story-loop semantics: branch-per-story, test gate, PR creation, `[STORY-DONE]`/`[STORY-BLOCKED]` sentinel |
+| `skills/bmad-orchestrator/SKILL.md` | **Scoped** — status-reporter + fallback gate-check only; project init is Oracle's job |
 | `README.md`, `CLAUDE.md` | **Rewritten** — Oracle-focused |
 | `INTEGRATION.md` | **Added** — how `carespace-bmad_workflow/backend/services/bmad.js` invokes the skills |
 

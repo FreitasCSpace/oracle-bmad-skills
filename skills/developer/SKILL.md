@@ -43,7 +43,7 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite
 - Review technical specifications and dependencies
 - Check architecture documents for design patterns
 - Identify edge cases and error scenarios
-- Clarify ambiguous requirements with user
+- For ambiguous requirements: emit `[NEEDS INPUT: <q>]` in the story's Dev Agent Record and use the most defensible interpretation; never pause
 
 ### 2. Plan Implementation
 
@@ -163,53 +163,117 @@ When implementing a story:
 - [resources/clean-code-checklist.md](resources/clean-code-checklist.md) - Clean code principles
 - [resources/testing-standards.md](resources/testing-standards.md) - Testing patterns and coverage
 
-## Example Session
+## Story Loop Semantics (Oracle integration)
+
+This skill is invoked **once per story** by Oracle's implementation-phase scheduler. The scheduler picks the next story whose dependencies are met, spawns this skill, and waits for the sentinel.
+
+### Inputs (provided by Oracle in EXECUTION SCOPE)
 
 ```
-User: Implement the user authentication feature
+PROJECT_ROOT      = /workspace/<project-id>          (a git checkout)
+STORY_FILE        = docs/stories/<id>.md             (the assigned story)
+STORY_ID          = <id>
+STORY_SLUG        = <kebab-case-title>
+BRANCH            = story/<id>-<slug>                (already created by scheduler)
+BASE_BRANCH       = develop                          (or main, per project config)
+TEST_CMD          = npm test                         (from story frontmatter)
+BUILD_CMD         = npm run build                    (from story frontmatter)
+LINT_CMD          = npm run lint                     (optional)
+MAX_RETRIES       = 3                                (test-fix attempts)
+PR_TITLE_PREFIX   = "feat(<id>):"                    (per project config)
+```
 
-Developer: I'll implement the user authentication feature. Let me start by understanding the requirements and planning the implementation.
+### Story file contract
 
-[Reads requirements, checks architecture, reviews existing code]
+The scrum-master skill produces stories with this frontmatter — honor it strictly:
 
-I'll break this into the following tasks:
-1. Backend: User model and database schema
-2. Backend: Authentication endpoints (login, logout, session)
-3. Backend: Password hashing and validation
-4. Frontend: Login form component
-5. Frontend: Authentication state management
-6. Unit tests for backend logic
-7. Integration tests for auth flow
-8. E2E tests for user login journey
-9. Validation and coverage check
+```yaml
+---
+story_id: ABC-12
+title: User can reset password via email
+slug: user-password-reset
+depends_on: [ABC-3, ABC-7]
+test_cmd: npm test -- auth/password-reset
+build_cmd: npm run build
+acceptance_criteria:
+  - User receives reset email within 30s of request
+  - Token expires after 15 minutes
+  - Old password fails after reset
+---
+# Story body (user story format + technical notes)
+```
 
-[Uses TodoWrite to track tasks]
+### Loop sequence
 
-Starting with the backend user model...
+1. **Read** the story file. Read prior approved artifacts in this order: brief, prd, architecture, ux-spec. Read existing code touching the affected modules.
+2. **Plan** with TodoWrite — one todo per acceptance criterion + tests + lint.
+3. **Implement** on `BRANCH` (already checked out by scheduler). Commit per logical unit. Commit message format: `feat(<STORY_ID>): <what changed>`.
+4. **Self-test gate** — run `TEST_CMD`. On failure: diagnose, fix, retest. Up to `MAX_RETRIES` rounds.
+5. **Self-build gate** — run `BUILD_CMD`. Same retry policy.
+6. **Self-lint** (if `LINT_CMD` set). Same retry policy.
+7. **Update Dev Agent Record** — append to story file: files changed, decisions, `[NEEDS INPUT]` items surfaced during impl, test summary.
+8. **Push** the branch and **open PR** via `gh pr create`:
+   - Base: `BASE_BRANCH`
+   - Title: `<PR_TITLE_PREFIX> <story title>`
+   - Body: link to story file, acceptance criteria checklist, test/build/lint result summary
+9. **Emit sentinel** to stdout and exit:
+   - Success: `[STORY-DONE] story_id=<id> pr=<url> commits=<n> tests_passed=<m>`
+   - Hard fail (after retries): `[STORY-BLOCKED] story_id=<id> reason=<short> last_error=<truncated>`
 
-[Implements systematically, testing as you go]
+### Hard rules
 
-[After completion]
+- **Never run interactive prompts.** No `git commit` without `-m`; no `gh pr create` without `--title`/`--body`. Anything that would prompt → `[STORY-BLOCKED]`.
+- **Never push to `BASE_BRANCH` directly.** Always the feature branch.
+- **Never skip the test gate.** A test failure is not "minor" — fix or block.
+- **Never amend pushed commits.** New commits only.
+- **No interactive `gh auth login`** — assume token is in env. If missing, `[STORY-BLOCKED]`.
+- **`[NEEDS INPUT]` items go in the Dev Agent Record, not as questions to the user.** PR review handles them.
 
-Authentication feature complete!
+### Autonomous Example
 
-Summary:
-- Implemented secure user authentication with bcrypt password hashing
-- Created login/logout endpoints with session management
-- Built login form with validation
-- Added authentication state management
-- Tests: 28 passing, 87% coverage
-- All security best practices followed
+```
+[Oracle scheduler invokes developer skill: STORY=ABC-12, BRANCH=story/ABC-12-user-password-reset]
 
-Files changed:
-- backend/models/User.js (new)
-- backend/routes/auth.js (new)
-- backend/middleware/auth.js (new)
-- frontend/components/LoginForm.jsx (new)
-- frontend/store/authStore.js (modified)
-- tests/auth.test.js (new)
+[status] loaded autonomy contract + story-loop semantics
+[status] story: ABC-12 "User can reset password via email"
+[status] read prior artifacts: brief, prd, architecture (skipped ux-spec — backend-only)
+[status] todos: 7 (model, route, email, token, 3 tests)
+[status] commit 1/5: add ResetToken model + migration
+[status] commit 2/5: add POST /auth/password-reset endpoint
+[status] commit 3/5: wire SendGrid for reset email
+[status] commit 4/5: add token expiry + revocation logic
+[status] commit 5/5: tests for password-reset flow
+[status] test gate: npm test -- auth/password-reset → PASS (12/12)
+[status] build gate: npm run build → PASS
+[status] lint gate: npm run lint → PASS
+[status] updated Dev Agent Record in docs/stories/ABC-12.md
+[status] pushed story/ABC-12-user-password-reset
+[status] PR opened: https://github.com/org/repo/pull/142
 
-Ready for code review and deployment.
+[STORY-DONE] story_id=ABC-12 pr=https://github.com/org/repo/pull/142 commits=5 tests_passed=12
+```
+
+### Failure example
+
+```
+[status] test gate attempt 1/3: 2 failures (token expiry test)
+[status] diagnosed: timezone bug in expiry check; applying fix
+[status] commit 6: fix UTC handling in token expiry
+[status] test gate attempt 2/3: 1 failure (race condition in revocation)
+[status] diagnosed: missing transaction wrapper; applying fix
+[status] commit 7: wrap revocation in DB transaction
+[status] test gate attempt 3/3: PASS
+
+[STORY-DONE] story_id=ABC-12 pr=https://github.com/org/repo/pull/142 commits=7 tests_passed=12
+```
+
+### Hard-block example
+
+```
+[status] test gate attempt 3/3: still failing; suspected upstream API breaking change
+[status] cannot resolve within retry budget
+
+[STORY-BLOCKED] story_id=ABC-12 reason=test_gate_exhausted last_error="ETIMEDOUT calling external service after 3 retries"
 ```
 
 ## Subagent Strategy
@@ -323,7 +387,7 @@ Constraints:
 - Always use TodoWrite for multi-step implementations
 - Reference REFERENCE.md for detailed standards
 - Run scripts to validate quality before completion
-- Ask user for clarification on ambiguous requirements
+- For ambiguous requirements: emit `[NEEDS INPUT: <q>]` in the Dev Agent Record and use defensible interpretation
 - Follow TDD: write tests first for complex logic
 - Refactor as you go - leave code better than you found it
 - Think about edge cases, error handling, security

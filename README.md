@@ -12,8 +12,9 @@ A fork of [aj-geddes/claude-code-bmad-skills](https://github.com/aj-geddes/claud
 | Unknowns | "Ask clarifying questions" | Inline `[NEEDS INPUT: <question>]` markers, document continues |
 | Confirmation | "Confirm understanding at each step" | Status updates only; no pauses |
 | Phase gates | Implicit, model-driven | Removed from skills — handled by Oracle UI (Approve / Edit / Revise) |
-| Dev/QA loop | Generic developer skill | Story-loop semantics: branch → implement → test gate → commit → emit `[STORY-DONE]` |
-| New skills | — | `qa/`, `po-validator/` |
+| Dev loop | Generic developer skill | Story-loop semantics: branch → implement → test gate → commit → PR → emit `[STORY-DONE]` |
+| QA | — | **Not a skill.** PR review against an ephemeral preview env *is* the QA gate. |
+| PO validation | Folded into orchestrator | Same — no separate skill |
 
 The skills retain the upstream **token-optimization** (helper-pattern, progressive disclosure via SKILL.md → REFERENCE.md → resources/).
 
@@ -24,32 +25,32 @@ skills/
 ├── _shared/
 │   └── oracle-autonomy.md       ← THE autonomy contract; every skill references it
 ├── shared/                      ← upstream helpers (unchanged)
-├── business-analyst/            ← Phase 1: brief
-├── product-manager/             ← Phase 2: PRD
-├── system-architect/            ← Phase 3: architecture
-├── ux-designer/                 ← Phase 3: UX spec
-├── scrum-master/                ← Phase 4: stories
-├── po-validator/                ← Phase 4.5: implementation readiness
-├── developer/                   ← Phase 5: per-story implementation (story-loop)
-├── qa/                          ← Phase 6: review + regression gate
-├── creative-intelligence/       ← Cross-phase research/brainstorming
-├── bmad-orchestrator/           ← Pipeline coordinator
+├── creative-intelligence/       ← intent (pre-BMAD)
+├── business-analyst/            ← BMAD Phase 1: Analysis
+├── product-manager/             ← BMAD Phase 2: Planning
+├── ux-designer/                 ← BMAD Phase 2 + 3 (cross-phase)
+├── system-architect/            ← BMAD Phase 3: Solutioning
+├── scrum-master/                ← BMAD Phase 4: Implementation (story breakdown)
+├── developer/                   ← BMAD Phase 4: Implementation (per-story loop)
+├── bmad-orchestrator/           ← Status reporter / fallback gate-check
 └── builder/                     ← Meta: scaffold new skills
 ```
 
-## Phase → skill mapping (Oracle)
+## Oracle phase → BMAD phase → skills
 
-| Oracle phase | Skill | Output |
-|---|---|---|
-| `intent` | `creative-intelligence` | `intent.json` |
-| `brief` | `business-analyst` | `docs/brief.md` |
-| `prd` | `product-manager` | `docs/prd.md` |
-| `architecture` | `system-architect` | `docs/architecture.md` |
-| `ux-spec` | `ux-designer` | `docs/ux-spec.md` |
-| `stories` | `scrum-master` | `docs/stories/*.md` |
-| `po-validation` | `po-validator` | `docs/po-validation.md` |
-| `dev` | `developer` (per story) | code commits + PR per story |
-| `qa` | `qa` | `docs/qa-report.md`, gate decision |
+Oracle has 5 UI phases. The first (`intent`) is pre-BMAD context-gathering; the other four map 1:1 onto upstream BMAD phases.
+
+| Oracle phase | BMAD | Skills run | Output |
+|---|---|---|---|
+| `intent` | (pre-BMAD) | creative-intelligence | `intent.json` |
+| `analysis` | 1 | business-analyst | `docs/brief.md` |
+| `planning` | 2 | product-manager + ux-designer | `docs/prd.md`, `docs/ux-spec.md` |
+| `solutioning` | 3 | system-architect (+ ux-designer refines) | `docs/architecture.md` |
+| `implementation` | 4 | scrum-master → developer (per-story loop) | `docs/stories/*.md`, code, per-story PRs |
+
+The `implementation` phase has two internal stages:
+1. **Story breakdown** — one `scrum-master` run produces all story files
+2. **Per-story dev loop** — Oracle's scheduler invokes `developer` once per story, each on its own branch, each producing a PR. Each PR triggers an ephemeral preview env; human review against that env *is* the QA gate.
 
 See [INTEGRATION.md](./INTEGRATION.md) for the exact prompt structure used by `carespace-bmad_workflow/backend/services/bmad.js`.
 
