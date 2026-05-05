@@ -278,3 +278,52 @@ If subagent fails or times out:
 3. Retry with simplified prompt or
 4. Fall back to sequential processing
 ```
+
+## Oracle Autonomy Mode
+
+All skills in this fork run inside the Oracle pipeline as autonomous Claude
+CLI subprocesses. The behavior contract lives at `_shared/oracle-autonomy.md`
+and is **always in effect** — load it implicitly at skill activation.
+
+### Load-Oracle-Autonomy
+```
+Path: _shared/oracle-autonomy.md
+Purpose: Behavioral contract — no questions, self-elicit, [NEEDS INPUT] markers
+
+Steps:
+1. The Oracle backend includes this contract at the top of every system prompt.
+2. Treat its rules as overriding any "ask the user" / "confirm" patterns in
+   the role skill body or in upstream helpers.
+3. Map interactive patterns to autonomous equivalents per the table in the
+   contract ("Interpreting role-skill instructions").
+4. Never print clarifying questions; emit `[NEEDS INPUT: <q>]` and continue.
+```
+
+### Autonomous-Elicitation
+```
+Replaces all "Interactive Q&A with user" patterns.
+
+For each decision the role skill would normally elicit from the user:
+1. Critique  — what's weak about the obvious answer?
+2. Risks     — what fails if wrong?
+3. Challenge — strongest counterargument?
+4. Alignment — consistent with prior approved artifacts (Brief/PRD/etc.)?
+5. Decide. Document in 1-2 sentences in the artifact. Move on.
+
+Never produce a question targeted at the user. If information is genuinely
+unavailable (only the user has it), emit `[NEEDS INPUT: <specific question>]`
+inline and proceed with a best-guess assumption.
+```
+
+### Phase-Boundary
+```
+Skills do NOT show phase gates. The Oracle UI handles approvals.
+
+Forbidden:
+- [A]/[E]/[S]/[R] prompts
+- "Ready to proceed?" prompts
+- "Shall I continue to the next phase?" prompts
+- Any user-facing yes/no question
+
+After completing the workflow, exit. Do not advance to the next phase.
+```
